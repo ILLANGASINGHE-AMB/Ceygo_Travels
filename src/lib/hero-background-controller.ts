@@ -44,6 +44,10 @@ export const HERO_BACKGROUND_ASSETS: HeroSlideData[] = [
 
 const decodedCache = new Set<string>();
 
+export function isHeroImageDecoded(src: string): boolean {
+  return decodedCache.has(src);
+}
+
 export function preloadAndDecodeHeroImage(src: string): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (decodedCache.has(src)) return Promise.resolve();
@@ -122,6 +126,7 @@ class HeroBackgroundController {
   private previousSlide: HeroSlideData | null = null;
   private shuffledQueue: HeroSlideData[] = [];
   private lastDisplayedId: string | null = null;
+  private pendingIntroSlide: HeroSlideData | null = null;
 
   private ensureQueue(avoidFirstId: string | null): void {
     if (this.shuffledQueue.length === 0) {
@@ -130,6 +135,38 @@ class HeroBackgroundController {
         avoidFirstId
       );
     }
+  }
+
+  /**
+   * Reserves and returns the non-repeating initial hero slide for the
+   * "Your Window to the World" loader so both SplashLoader and HeroSlideshow
+   * share the exact same background asset on initial website entry.
+   */
+  public acquireSharedIntroSlide(): HeroSlideData {
+    if (this.pendingIntroSlide) {
+      return this.pendingIntroSlide;
+    }
+    if (this.currentSlide) {
+      this.pendingIntroSlide = this.currentSlide;
+      return this.currentSlide;
+    }
+    const selected = this.selectFreshEntrySlide();
+    this.pendingIntroSlide = selected;
+    return selected;
+  }
+
+  /**
+   * Called by HeroSlideshow on mount: consumes the shared intro slide if one
+   * was reserved for the initial website entry, otherwise selects a fresh
+   * non-repeating slide (e.g. when returning to "/" from another route).
+   */
+  public consumeSharedIntroSlideOrSelectFresh(): HeroSlideData {
+    if (this.pendingIntroSlide) {
+      const shared = this.pendingIntroSlide;
+      this.pendingIntroSlide = null;
+      return shared;
+    }
+    return this.selectFreshEntrySlide();
   }
 
   /**

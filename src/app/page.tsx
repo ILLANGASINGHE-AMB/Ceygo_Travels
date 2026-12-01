@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   Sparkles,
   ArrowRight,
-  Star,
   MessageCircle,
 } from "lucide-react";
 import { getDatabase } from "@/lib/db";
@@ -11,12 +10,12 @@ import { CeygoExperience } from "@/components/CeygoExperience";
 import { EditorialStatsStrip } from "@/components/EditorialStatsStrip";
 import { JourneyCollection } from "@/components/JourneyCollection";
 import { BespokeInquirySection } from "@/components/BespokeInquirySection";
+import { FloatingTestimonialGallery } from "@/components/FloatingTestimonialGallery";
 import { GalleryShowcase } from "@/components/GalleryShowcase";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Reveal } from "@/components/Reveal";
 import { MaskTextReveal } from "@/components/motion/MaskTextReveal";
 import { HeroSection } from "@/components/hero/HeroSection";
-import { COUNTRIES } from "@/lib/countries";
 
 export const dynamic = "force-dynamic";
 
@@ -136,89 +135,94 @@ export default async function HomePage() {
       </section>
 
       {/* ================================================================
-          1.6 CUSTOMER TESTIMONIALS / REVIEWS (Approved Only)
+          1.6 PREMIUM FLOATING TESTIMONIAL GALLERY (Approved Only)
       ================================================================ */}
       {testimonials.length > 0 && (
-        <section id="guest-reviews" className="bg-[#f4f9fc] py-20 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <Reveal className="mx-auto max-w-2xl text-center">
-              <span className="inline-block rounded-full bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#0076b3] shadow-sm">
-                {copy.testimonialsBadge}
-              </span>
-              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#002b4d] sm:text-4xl">
-                {copy.testimonialsTitle}
-              </h2>
-            </Reveal>
+        <section
+          id="guest-reviews"
+          className="border-b border-[#073A48]/10 bg-[#F7F6F2] px-5 py-20 sm:px-8 sm:py-24 lg:py-[96px]"
+        >
+          <div className="mx-auto w-full max-w-[1280px]">
+            <div className="mx-auto mb-12 flex max-w-2xl flex-col items-center text-center sm:mb-14">
+              <Reveal variant="fade-in" duration={600}>
+                <div className="flex items-center justify-center gap-3.5">
+                  <span
+                    aria-hidden="true"
+                    className="h-px w-[28px] bg-[#087F8C]/60"
+                  />
+                  <p className="text-[12px] font-semibold uppercase tracking-[3px] text-[#087F8C]">
+                    TRAVELER STORIES
+                  </p>
+                  <span
+                    aria-hidden="true"
+                    className="h-px w-[28px] bg-[#087F8C]/60"
+                  />
+                </div>
+              </Reveal>
 
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
-              {testimonials.map((review, idx) => {
-                const resolvedFlag =
-                  review.countryFlag ||
-                  COUNTRIES.find(
-                    (c) =>
-                      c.name.toLowerCase() === review.location.toLowerCase()
-                  )?.flag ||
-                  "";
-                return (
-                  <Reveal key={review.id} delay={(idx % 3) * 100}>
-                    <article className="flex h-full flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-                      <div>
-                        <div className="flex items-center gap-1 text-amber-400">
-                          {Array.from({ length: review.rating }).map((_, i) => (
-                            <Star key={i} className="h-4 w-4 fill-current" />
-                          ))}
-                        </div>
-                        <p className="mt-4 text-sm leading-relaxed text-slate-700">
-                          &ldquo;{review.quote}&rdquo;
-                        </p>
-                      </div>
+              <MaskTextReveal
+                as="h2"
+                delay={90}
+                duration={840}
+                wrapperClassName="mt-4"
+                className="text-center text-[clamp(30px,3.5vw,48px)] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#073A48]"
+              >
+                Memories, In Their Own Words.
+              </MaskTextReveal>
 
-                      <div className="mt-6 border-t border-slate-100 pt-4">
-                        <p className="text-sm font-bold text-[#002b4d]">
-                          {review.name}
-                        </p>
-                        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
-                          {resolvedFlag && (
-                            <span className="text-base leading-none">
-                              {resolvedFlag}
-                            </span>
-                          )}
-                          <span>
-                            {review.location}
-                            {review.tourName ? ` • ${review.tourName}` : ""}
-                          </span>
-                        </p>
-                      </div>
-                    </article>
-                  </Reveal>
-                );
-              })}
+              <Reveal variant="fade-in" delay={200} duration={650}>
+                <p className="mt-3.5 max-w-xl text-center text-[16px] font-normal leading-[1.6] text-[#647477] sm:text-[18px]">
+                  Real journeys. Personal stories.
+                </p>
+              </Reveal>
             </div>
+
+            <FloatingTestimonialGallery testimonials={testimonials} />
           </div>
         </section>
       )}
 
       {/* ================================================================
-          1.7 GALLERY / VISUAL SHOWCASE
+          1.7 GALLERY / SIX-PANEL INTERACTIVE CINEMATIC EXHIBITION
       ================================================================ */}
       {gallery.length > 0 && (
-        <section className="bg-white py-20 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <Reveal className="mx-auto mb-10 max-w-2xl text-center">
-              <span className="inline-block rounded-full bg-sky-50 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#0076b3]">
-                {copy.galleryBadge}
-              </span>
-              <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#002b4d] sm:text-4xl">
-                {copy.galleryTitle}
-              </h2>
-              <p className="mt-2.5 text-base text-slate-600">
-                {copy.gallerySubtitle}
-              </p>
-            </Reveal>
+        <section className="border-b border-[#073A48]/10 bg-[#F7F6F2] px-5 py-20 sm:px-8 sm:py-24 lg:py-[96px]">
+          <div className="mx-auto w-full max-w-[1440px]">
+            <div className="mx-auto mb-8 flex max-w-2xl flex-col items-center text-center sm:mb-9">
+              <Reveal variant="fade-in" duration={600}>
+                <div className="flex items-center justify-center gap-3.5">
+                  <span
+                    aria-hidden="true"
+                    className="h-px w-[28px] bg-[#087F8C]/60"
+                  />
+                  <p className="text-[12px] font-semibold uppercase tracking-[3.5px] text-[#087F8C]">
+                    THROUGH OUR LENS
+                  </p>
+                  <span
+                    aria-hidden="true"
+                    className="h-px w-[28px] bg-[#087F8C]/60"
+                  />
+                </div>
+              </Reveal>
 
-            <Reveal delay={100}>
-              <GalleryShowcase items={gallery} />
-            </Reveal>
+              <MaskTextReveal
+                as="h2"
+                delay={90}
+                duration={840}
+                wrapperClassName="mt-4"
+                className="text-center text-[clamp(32px,4vw,52px)] font-extrabold leading-[1.14] tracking-[-0.02em] text-[#073A48]"
+              >
+                Sri Lanka, In Frames.
+              </MaskTextReveal>
+
+              <Reveal variant="fade-in" delay={200} duration={650}>
+                <p className="mt-3.5 max-w-xl text-center text-[16px] font-normal leading-[1.6] text-[#647477] sm:text-[18px]">
+                  A glimpse into the extraordinary.
+                </p>
+              </Reveal>
+            </div>
+
+            <GalleryShowcase items={gallery} />
           </div>
         </section>
       )}

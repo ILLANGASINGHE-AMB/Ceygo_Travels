@@ -272,7 +272,11 @@ body {
 }
 
 .animate-ceygo-hero-5 {
-  animation: ceygoHeroRise 0.82s var(--ease-luxury) 0.52s both;
+  animation: ceygoHeroRise 0.82s var(--ease-luxury) 0.50s both;
+}
+
+.animate-ceygo-hero-6 {
+  animation: ceygoHeroRise 0.82s var(--ease-luxury) 0.58s both;
 }
 
 .animate-ceygo-flight-path {
@@ -348,11 +352,14 @@ body {
    Cinematic Brand Reveal — Header Coordination
    ============================================================================ */
 header {
-  transition: opacity 450ms ease-out;
+  transition: opacity 450ms var(--ease-luxury),
+    transform 450ms var(--ease-luxury);
 }
 
-html[data-ceygo-nav-hidden="true"] header {
+html[data-ceygo-nav-hidden="true"] header,
+html[data-ceygo-intro="holding"] header {
   opacity: 0;
+  transform: translate3d(0, -10px, 0);
   pointer-events: none;
 }
 
@@ -382,6 +389,7 @@ html[data-reduced-motion="true"] .animate-ceygo-hero-2,
 html[data-reduced-motion="true"] .animate-ceygo-hero-3,
 html[data-reduced-motion="true"] .animate-ceygo-hero-4,
 html[data-reduced-motion="true"] .animate-ceygo-hero-5,
+html[data-reduced-motion="true"] .animate-ceygo-hero-6,
 html[data-reduced-motion="true"] .animate-ceygo-flight-path,
 html[data-reduced-motion="true"] .animate-ceygo-plane,
 html[data-reduced-motion="true"] .animate-ceygo-wave-slow,

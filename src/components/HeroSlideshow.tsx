@@ -43,6 +43,7 @@ export interface HeroSlideshowHandle {
 
 interface HeroSlideshowProps {
   paused?: boolean;
+  kenBurnsPaused?: boolean;
   onActiveSlideChange?: (slide: HeroSlideData) => void;
 }
 
@@ -50,7 +51,11 @@ const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export const HeroSlideshow = forwardRef<HeroSlideshowHandle, HeroSlideshowProps>(
-  function HeroSlideshow({ paused = false, onActiveSlideChange }, ref) {
+  function HeroSlideshow(
+    { paused = false, kenBurnsPaused, onActiveSlideChange },
+    ref
+  ) {
+    const isKenBurnsPaused = kenBurnsPaused ?? paused;
     const containerRef = useRef<HTMLDivElement | null>(null);
     const cleanupTimerRef = useRef<number | null>(null);
     const transitionLockRef = useRef(false);
@@ -86,9 +91,10 @@ export const HeroSlideshow = forwardRef<HeroSlideshowHandle, HeroSlideshowProps>
       };
     }, []);
 
-    // Select a fresh non-repeating initial slide before first paint (reads/writes localStorage safely)
+    // Select or consume the shared initial slide before first paint so SplashLoader & HeroSlideshow match 1:1
     useIsomorphicLayoutEffect(() => {
-      const initial = heroBackgroundController.selectFreshEntrySlide();
+      const initial =
+        heroBackgroundController.consumeSharedIntroSlideOrSelectFresh();
       activeSlideRef.current = initial;
       setActiveSlide(initial);
       setPreviousSlide(null);
@@ -325,7 +331,7 @@ export const HeroSlideshow = forwardRef<HeroSlideshowHandle, HeroSlideshowProps>
               fetchPriority={transitionKey <= 1 ? "high" : "auto"}
               style={{
                 objectPosition: activeSlide.objectPosition,
-                animationPlayState: paused ? "paused" : "running",
+                animationPlayState: isKenBurnsPaused ? "paused" : "running",
               }}
               className={`h-full w-full object-cover ${
                 prefersReducedMotion ? "" : "animate-ceygo-slide-kenburns"

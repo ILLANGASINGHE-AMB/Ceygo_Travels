@@ -16,6 +16,10 @@ import {
 } from "@/components/transitions/BrandReveal";
 import type { TransitionState } from "@/components/transitions/types";
 import { cinematicScrollEngine } from "@/lib/cinematic-scroll-engine";
+import {
+  introLoaderController,
+  type IntroStage,
+} from "@/lib/intro-loader-controller";
 
 interface SocialLinkItem {
   platform: string;
@@ -134,9 +138,13 @@ export function HeroSection({
   const [transitionState, setTransitionState] =
     useState<TransitionState>("HOME_IDLE");
   const [heroEntranceKey, setHeroEntranceKey] = useState(0);
+  const [introStage, setIntroStage] = useState<IntroStage>(() =>
+    introLoaderController.getStage()
+  );
 
   const sectionRef = useRef<HTMLElement | null>(null);
   const bgParallaxRef = useRef<HTMLDivElement | null>(null);
+  const bgIntroScaleRef = useRef<HTMLDivElement | null>(null);
   const fgParallaxRef = useRef<HTMLDivElement | null>(null);
   const stateRef = useRef<TransitionState>("HOME_IDLE");
   const slideshowRef = useRef<HeroSlideshowHandle | null>(null);
@@ -471,7 +479,12 @@ export function HeroSection({
       const now = performance.now();
 
       // At Landing Hero (top): scrolling down plays the forward CeyGo text-mask transition
-      if (state === "HOME_IDLE" && window.scrollY <= 4 && e.deltaY > 22) {
+      if (
+        state === "HOME_IDLE" &&
+        introLoaderController.getStage() === "COMPLETE" &&
+        window.scrollY <= 4 &&
+        e.deltaY > 22
+      ) {
         if (now - stateEnteredAtRef.current < 420) return;
         e.preventDefault();
         void startBrandTransition(false);
@@ -506,7 +519,12 @@ export function HeroSection({
       const now = performance.now();
       const deltaY = touchStartYRef.current - e.touches[0].clientY; // > 0 = swipe up (scroll down), < 0 = pull down (scroll up)
 
-      if (state === "HOME_IDLE" && window.scrollY <= 4 && deltaY > 45) {
+      if (
+        state === "HOME_IDLE" &&
+        introLoaderController.getStage() === "COMPLETE" &&
+        window.scrollY <= 4 &&
+        deltaY > 45
+      ) {
         if (now - stateEnteredAtRef.current < 420) return;
         touchStartYRef.current = null;
         e.preventDefault();
@@ -594,6 +612,35 @@ export function HeroSection({
     });
   }, []);
 
+  // Coordinate with "Your Window to the World" intro timeline & continuous camera scale
+  useEffect(() => {
+    setIntroStage(introLoaderController.getStage());
+    const initialScale = introLoaderController.getCameraScale();
+    if (bgIntroScaleRef.current) {
+      bgIntroScaleRef.current.style.transform =
+        initialScale === 1 ? "scale(1)" : `scale(${initialScale.toFixed(4)})`;
+    }
+
+    const unsubStage = introLoaderController.subscribeStage((next) => {
+      setIntroStage(next);
+      if (next === "COMPLETE") {
+        stateEnteredAtRef.current = performance.now();
+      }
+    });
+
+    const unsubScale = introLoaderController.subscribeCameraScale((scale) => {
+      if (bgIntroScaleRef.current) {
+        bgIntroScaleRef.current.style.transform =
+          scale === 1 ? "scale(1)" : `scale(${scale.toFixed(4)})`;
+      }
+    });
+
+    return () => {
+      unsubStage();
+      unsubScale();
+    };
+  }, []);
+
   // Clean up everything on unmount (e.g. navigating to /tours, /about, /contact)
   useEffect(() => {
     return () => {
@@ -612,6 +659,10 @@ export function HeroSection({
   }, []);
 
   const isHomeIdle = transitionState === "HOME_IDLE";
+  const isIntroRevealed =
+    introStage === "HERO_REVEAL" || introStage === "COMPLETE";
+  const isIntroComplete = introStage === "COMPLETE";
+  const showHeroForeground = isHomeIdle && isIntroRevealed;
   const showBrandContent =
     transitionState === "BRAND_CONTENT_REVEAL" ||
     transitionState === "BRAND_IDLE";
@@ -632,18 +683,27 @@ export function HeroSection({
       ref={sectionRef}
       className="relative flex min-h-screen min-h-[100svh] w-full flex-col items-center justify-end overflow-hidden bg-[#043D4D] pb-20 pt-28 sm:pb-24"
     >
-      {/* Outer Parallax Wrapper with vertical overscan (separate from inner slideshow Ken Burns zoom) */}
+      {/* Outer Parallax Wrapper with vertical overscan + Intro Camera Wrapper */}
       <div
         ref={bgParallaxRef}
         className="pointer-events-none absolute -inset-y-[10%] inset-x-0 z-0 transform-gpu"
       >
-        <HeroSlideshow ref={slideshowRef} paused={!isHomeIdle} />
+        <div
+          ref={bgIntroScaleRef}
+          className="h-full w-full origin-center transform-gpu will-change-transform"
+        >
+          <HeroSlideshow
+            ref={slideshowRef}
+            paused={!isHomeIdle || !isIntroComplete}
+            kenBurnsPaused={!isHomeIdle || !isIntroRevealed}
+          />
+        </div>
       </div>
 
       {/* Stage 1 Foreground Hero Content */}
       <div
         className={`relative z-10 mx-auto w-full max-w-[1040px] transition-all duration-[400ms] ease-out ${
-          isHomeIdle
+          showHeroForeground
             ? "translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-3 opacity-0"
         }`}
@@ -653,7 +713,11 @@ export function HeroSection({
           key={heroEntranceKey}
           className="flex w-full flex-col items-center px-6 text-center transform-gpu sm:px-14 md:px-20"
         >
-          <p className="animate-ceygo-hero-1 text-[12px] font-semibold uppercase tracking-[3px] text-white/90 drop-shadow-[0_1px_4px_rgba(4,40,52,0.3)]">
+          <p
+            className={`${
+              isIntroRevealed ? "animate-ceygo-hero-1" : "opacity-0"
+            } text-[12px] font-semibold uppercase tracking-[3px] text-white/90 drop-shadow-[0_1px_4px_rgba(4,40,52,0.3)]`}
+          >
             YOUR JOURNEY BEGINS HERE
           </p>
 
@@ -661,36 +725,56 @@ export function HeroSection({
             {headlineLine2 ? (
               <>
                 <span className="block overflow-hidden pb-1">
-                  <span className="animate-ceygo-hero-line-1 block">
+                  <span
+                    className={`${
+                      isIntroRevealed ? "animate-ceygo-hero-line-1" : "opacity-0"
+                    } block`}
+                  >
                     {headlineLine1}
                   </span>
                 </span>
                 <span className="block overflow-hidden pb-1">
-                  <span className="animate-ceygo-hero-line-2 block">
+                  <span
+                    className={`${
+                      isIntroRevealed ? "animate-ceygo-hero-line-2" : "opacity-0"
+                    } block`}
+                  >
                     {headlineLine2}
                   </span>
                 </span>
               </>
             ) : (
               <span className="block overflow-hidden pb-1">
-                <span className="animate-ceygo-hero-line-1 block">
+                <span
+                  className={`${
+                    isIntroRevealed ? "animate-ceygo-hero-line-1" : "opacity-0"
+                  } block`}
+                >
                   {headlineLine1}
                 </span>
               </span>
             )}
           </h1>
 
-          <p className="animate-ceygo-hero-3 mx-auto mt-5 max-w-[740px] text-center text-[clamp(15px,1.25vw,20px)] font-semibold leading-[1.6] text-white/95 [text-wrap:pretty] drop-shadow-[0_1px_6px_rgba(4,40,52,0.32)]">
+          <p
+            className={`${
+              isIntroRevealed ? "animate-ceygo-hero-3" : "opacity-0"
+            } mx-auto mt-5 max-w-[740px] text-center text-[clamp(15px,1.25vw,20px)] font-semibold leading-[1.6] text-white/95 [text-wrap:pretty] drop-shadow-[0_1px_6px_rgba(4,40,52,0.32)]`}
+          >
             Experience the extraordinary beauty of Sri Lanka with CeyGo Travels.
             We create personalized journeys that blend breathtaking landscapes,
             rich cultural heritage, and unforgettable adventures.
           </p>
 
-          <div className="animate-ceygo-hero-4 mx-auto mt-7 flex items-center justify-center">
+          <div
+            className={`${
+              isIntroRevealed ? "animate-ceygo-hero-4" : "opacity-0"
+            } mx-auto mt-7 flex items-center justify-center`}
+          >
             <button
               type="button"
               onClick={() => void startBrandTransition(false)}
-              disabled={!isHomeIdle}
+              disabled={!showHeroForeground}
               className="inline-flex h-[48px] cursor-pointer items-center justify-center rounded-[6px] border border-white/50 bg-white/[0.12] px-[28px] text-[16px] font-semibold text-white backdrop-blur-md transition-all duration-200 hover:border-white/85 hover:bg-white/[0.22] active:scale-[0.98] disabled:pointer-events-none"
             >
               Begin Your Journey
@@ -700,7 +784,9 @@ export function HeroSection({
           {/* Mobile Minimal Social Row */}
           <div
             aria-label="Social Media Links"
-            className="animate-ceygo-hero-5 mt-7 flex items-center justify-center gap-5 md:hidden"
+            className={`${
+              isIntroRevealed ? "animate-ceygo-hero-5" : "opacity-0"
+            } mt-7 flex items-center justify-center gap-5 md:hidden`}
           >
             {standardSocials.map((social) => (
               <a
@@ -737,8 +823,10 @@ export function HeroSection({
       <aside
         key={`social-${heroEntranceKey}`}
         aria-label="Social Media Links"
-        className={`animate-ceygo-hero-5 absolute right-6 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-4 transition-all duration-[400ms] ease-out md:flex lg:right-8 ${
-          isHomeIdle ? "opacity-100" : "pointer-events-none opacity-0"
+        className={`${
+          isIntroRevealed ? "animate-ceygo-hero-5" : "opacity-0"
+        } absolute right-6 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-center gap-4 transition-all duration-[400ms] ease-out md:flex lg:right-8 ${
+          showHeroForeground ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
         <span className="h-[40px] w-px bg-white/50" aria-hidden="true" />
@@ -790,8 +878,10 @@ export function HeroSection({
       <a
         href="#discover"
         aria-label="Scroll to discover"
-        className={`absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-0.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white/75 transition-all duration-[400ms] ease-out hover:text-white sm:bottom-5 ${
-          isHomeIdle ? "opacity-100" : "pointer-events-none opacity-0"
+        className={`${
+          isIntroRevealed ? "animate-ceygo-hero-6" : "opacity-0"
+        } absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-0.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white/75 transition-all duration-[400ms] ease-out hover:text-white sm:bottom-5 ${
+          showHeroForeground ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
         <span>Discover</span>
