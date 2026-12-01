@@ -8,7 +8,7 @@ import { DevelopedByCredit } from "@/components/DevelopedByCredit";
 
 export default function OgyecAdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@ceygotravels.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +77,8 @@ export default function OgyecAdminLoginPage() {
             <input
               type="email"
               required
+              autoComplete="email"
+              placeholder="admin@ceygotravels.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#00a8f3] focus:ring-2 focus:ring-sky-100"
@@ -89,6 +91,7 @@ export default function OgyecAdminLoginPage() {
             <input
               type="password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password"
@@ -104,25 +107,6 @@ export default function OgyecAdminLoginPage() {
             {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
-
-        <div className="mt-6 rounded-2xl border border-sky-100 bg-sky-50/70 p-4 text-xs text-[#003b66]">
-          <p className="font-bold">Default Local Admin Credentials:</p>
-          <p className="mt-1 font-mono text-[11px]">
-            Email: admin@ceygotravels.com
-            <br />
-            Pass: CeyGoAdmin@2026
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setEmail("admin@ceygotravels.com");
-              setPassword("CeyGoAdmin@2026");
-            }}
-            className="mt-2 font-bold text-[#0076b3] underline hover:text-[#003b66]"
-          >
-            Auto-fill demo credentials
-          </button>
-        </div>
 
         <div className="mt-6 flex flex-col items-center gap-3 border-t border-slate-100 pt-5">
           <Link

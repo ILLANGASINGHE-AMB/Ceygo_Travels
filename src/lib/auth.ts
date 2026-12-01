@@ -15,11 +15,10 @@ export interface AdminSession {
   exp: number;
 }
 
+const EPHEMERAL_DEV_SECRET = crypto.randomBytes(32).toString("hex");
+
 function getSecret(): string {
-  return (
-    process.env.ADMIN_SESSION_SECRET ||
-    "ceygo-travels-local-dev-secret-override-in-prod-2026"
-  );
+  return process.env.ADMIN_SESSION_SECRET || EPHEMERAL_DEV_SECRET;
 }
 
 function signPayload(payloadB64: string): string {

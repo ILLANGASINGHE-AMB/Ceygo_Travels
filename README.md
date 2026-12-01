@@ -1,46 +1,117 @@
-# CeyGo Travels — Official Website & Enterprise Admin Panel
+# CeyGo Travels
 
-Full-stack Sri Lanka & Outbound Tourism web platform built with **Next.js (App Router + TypeScript + Tailwind CSS)**, ready for **Vercel + Cloudflare + Supabase (PostgreSQL, Auth, Storage) + Inngest + Sentry + PostHog**.
+A premium, cinematic travel website for personalized Sri Lankan travel experiences.
 
-## Features
+## Overview
 
-- **Public Website**
-  - **Home Page (`/`)**: Full-screen Hero background video with automatic network-aware fallback to still image, transparent `Logo-TP.png`, adaptive floating pill navigation bar, branded white splash & route loading screens, Why Choose Us, Statistics, Featured Tours, Tailor-Made CTA, Approved Guest Reviews (with country flags), Category-Filtered Gallery with Lightbox, FAQs, Quick Inquiry form, and Global Footer.
-  - **Our Tours (`/tours` & `/tours/[slug]`)**: Search, category/duration filters, and dynamic tour detail pages (Overview, Specifications, Day-by-Day Itinerary, Destinations, Options, Inclusions/Exclusions, Gallery, Direct Tour Inquiry, and Related Tours).
-  - **About Us (`/about`)**: Company story, Vision & Mission, Statistics, Credentials & Certifications, and FAQs.
-  - **Tailor Made Tours (`/tailor-made`)**: Interactive custom itinerary builder with live nights & traveler calculations, 4 interest sliders, hotel tiers, multi-currency budget, and activity chips.
-  - **Outbound Tours (`/outbound-tours`)**: International holiday query form with searchable country & country-code flag dropdowns and conditional Send button unlocked once all fields are complete.
-  - **Contact Us (`/contact`)**: Verified Galle contact info, WhatsApp direct link, inquiry form, working hours, and embedded Google Map.
-  - **Guest Feedback (`/feedback`)**: QR-accessible review form (Name, Country with flag, 5-star rating, Feedback) feeding directly into the Admin approval queue.
-  - **Legal & SEO**: Privacy Policy, Terms & Conditions, Cookie Policy + Consent Banner, HTML Sitemap, dynamic `/sitemap.xml`, and `/robots.txt`.
+CeyGo Travels is a full-stack editorial travel web application crafted for bespoke private holidays across Sri Lanka and outbound international destinations. Designed around a refined coastal palette and documentary-inspired motion architecture, the platform pairs an immersive public guest experience with an integrated content and inquiry management console.
 
-- **Enterprise Admin Panel (`/ogyec`)**
-  - **Dashboard & Scaling Console**: Live KPIs, Enterprise Stack readiness checklist, one-click public route/sitemap cache revalidation, and full JSON Backup Export & Restore.
-  - **Tours & Itinerary Manager**: Add, edit, duplicate, archive, toggle Featured, upload cover images, build day-by-day itineraries, and configure per-tour SEO.
-  - **Inquiries, Tailor-Made & Outbound CRM**: Workflow statuses (`new`, `in_review`, `quoted`, `confirmed`, `archived`), internal notes, quick WhatsApp/Email replies, and CSV export.
-  - **Gallery & Media Uploader**: Upload images, videos, and PDFs directly to Supabase Storage (or local `/uploads/`).
-  - **Reviews, FAQs & Trust**: Admin-only **Guest Feedback QR Code Studio** (printable PNG card generator + link copy) and **Approve / Decline** review moderation queue, plus FAQs, Credentials, Stats, and Value Propositions.
-  - **Website Text & Copy Editor**: Full-site searchable text CMS covering every heading, subtitle, button label, footer copy, cookie banner, and legal policy.
-  - **Site Settings & Scaling**: Logo/Hero media uploads (image + MP4 video), Seasonal Announcement Bar, Contact/Hours/About/Vision/Mission, Navigation Menu Builder, Global SEO, and Maintenance Mode toggle.
-  - **Team & RBAC**: Role-based access control (`Admin`, `Manager`, `Staff`).
+## Main Features
 
-## Quick Start (Local Development)
+- **Cinematic Landing Experience:** Full-bleed hero presentation with staggered editorial typography entrances, floating glass navigation, and direct social/WhatsApp quick actions.
+- **Dynamic Non-Repeating Background Slideshow:** Centralized destination asset controller using Fisher-Yates bag shuffling, `localStorage` entry deduplication, and background image pre-decoding with smooth crossfades and Ken Burns motion.
+- **Reversible `CeyGo` Brand Reveal Transition:** Canvas-measured SVG luminance text-mask zoom transition from live destination photography into the solid white `CeyGo` brand screen, complete with scroll-down/scroll-up triggers, browser history integration, and seamless home return.
+- **Scroll-Linked Parallax & Editorial Motion:** Coordinated `requestAnimationFrame` scroll engine driving multi-depth hero parallax, upward typography mask wipes, vertical image curtain reveals, animated statistics counters, and viewport-scaled motion intensity across desktop, tablet, and mobile.
+- **Curated Journey Collection & Tour Pages (`/tours` & `/tours/[slug]`):** Asymmetrical editorial showcase on the homepage plus searchable/filterable tour listings and detailed day-by-day itinerary pages with inclusions, exclusions, gallery, and direct tour inquiries.
+- **Tailor-Made & Outbound Travel Planners (`/tailor-made` & `/outbound-tours`):** Interactive custom Sri Lanka itinerary builder and international holiday inquiry workflows with server-side validation and rate limiting.
+- **Bespoke Travel Inquiry & Contact Experience (`/contact`):** Minimalist editorial inquiry form with inline validation, honeypot spam protection, Galle office details, and embedded map directions.
+- **Editorial FAQ & Verified Guest Feedback (`/feedback`):** Accessible expandable FAQ accordion, moderated guest testimonials with country flags, and QR-accessible guest review submission.
+- **Content & Inquiry Console (`/ogyec`):** Role-based management portal (`admin`, `manager`, `staff`) for tours, itineraries, inquiries, gallery uploads, guest review moderation, QR card generation, and site copy/SEO settings.
 
-```bash
-npm install
-npm run dev
+## Technology Stack
+
+- **Framework:** Next.js 15 (App Router) & React 19
+- **Language:** TypeScript 5
+- **Styling:** Tailwind CSS v4 & PostCSS
+- **Icons & Utilities:** Lucide React, Zod, `qrcode`
+- **Database & Storage:** Supabase (PostgreSQL + Storage) with automatic zero-config local JSON persistence fallback (`data/store.json`) for local development
+
+## Project Structure
+
+```text
+├── .github/workflows/       # GitHub Actions CI pipeline (typecheck, lint, build)
+├── data/                    # Local JSON persistence directory (store.json gitignored)
+├── public/
+│   ├── images/              # Brand logos, hero scenes (.webp), and tour photography
+│   ├── uploads/             # Local media upload target (gitignored)
+│   └── videos/              # Optional fallback hero media
+├── src/
+│   ├── app/                 # Next.js App Router pages, layouts, metadata, and API routes
+│   │   ├── api/             # Public inquiry endpoints & authenticated admin APIs
+│   │   ├── about/           # Company story, mission, and credentials
+│   │   ├── contact/         # Contact page & directions
+│   │   ├── feedback/        # Guest review submission page
+│   │   ├── ogyec/           # Admin console & authentication UI
+│   │   ├── outbound-tours/  # International travel inquiry page
+│   │   ├── tailor-made/     # Custom Sri Lanka itinerary builder
+│   │   └── tours/           # Tour catalog and dynamic [slug] detail pages
+│   ├── components/          # Editorial sections, forms, transitions, motion, and admin tabs
+│   ├── lib/                 # Scroll engine, hero controller, auth, rate limiting, and DB layer
+│   └── types/               # Shared CMS and domain TypeScript definitions
+├── supabase/
+│   └── schema.sql           # PostgreSQL tables, RLS policies, and storage bucket setup
+├── .env.example             # Documented environment variable template
+├── next.config.ts           # Next.js & HTTP security headers configuration
+└── package.json             # Dependencies and project scripts
 ```
 
-- **Website**: `http://localhost:3000`
-- **Admin Panel**: `http://localhost:3000/ogyec`
-- **Default Local Admin Login**: `admin@ceygotravels.com` / `CeyGoAdmin@2026`
+## Local Installation
 
-## Switching to Production Supabase & Enterprise Stack
+1. **Clone the repository:**
 
-1. Copy `.env.example` to `.env.local` (or add variables in Vercel Project Settings).
-2. Run `supabase/schema.sql` in your Supabase SQL Editor to create all tables, RLS policies, and the `ceygo-media` storage bucket.
-3. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
-4. Optionally add `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`, `INNGEST_EVENT_KEY`, and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+   ```bash
+   git clone https://github.com/ILLANGASINGHE-AMB/Ceygo_Travels.git
+   cd Ceygo_Travels
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   npm install
+   ```
+
+3. **Configure environment variables:**
+
+   Copy `.env.example` to `.env.local` and set your local values:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+## Environment Configuration
+
+Review `.env.example` for all supported variables:
+
+- **Local Development:** No external cloud services are required to run locally. When `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are omitted, the application automatically persists data to `data/store.json` (excluded from Git). Set `ADMIN_INITIAL_EMAIL`, `ADMIN_INITIAL_PASSWORD`, and `ADMIN_SESSION_SECRET` in `.env.local` before initializing a fresh local store to access `/ogyec`.
+- **Production Deployment:** Configure `NEXT_PUBLIC_SITE_URL`, `ADMIN_SESSION_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET` in your hosting provider's environment settings.
+
+## Development & Production Commands
+
+```bash
+# Start local development server (http://localhost:3000)
+npm run dev
+
+# Run TypeScript static type checking
+npm run typecheck
+
+# Run ESLint code quality checks
+npm run lint
+
+# Create an optimized production build
+npm run build
+
+# Start the production server after building
+npm run start
+```
+
+## Deployment
+
+1. **Database & Storage (Supabase):**
+   - Create a new Supabase project and run [`supabase/schema.sql`](./supabase/schema.sql) in the Supabase SQL Editor to provision tables, Row Level Security policies, and the `ceygo-media` storage bucket.
+2. **Application Hosting (Vercel or Node.js Server):**
+   - Import the `ceygo-travels` GitHub repository into Vercel (Framework Preset: **Next.js**).
+   - Add the required production environment variables from `.env.example`.
+   - Deploy from the `main` branch; pushes and pull requests are automatically validated by `.github/workflows/ci.yml`.
 
 ---
 

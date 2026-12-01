@@ -41,6 +41,27 @@ function mergeSettingsWithDefaults(
     },
     legal: { ...defaults.pageCopy.legal, ...(incoming?.pageCopy?.legal ?? {}) },
   };
+
+  if (Array.isArray(merged.socialLinks)) {
+    merged.socialLinks = merged.socialLinks.map((item) => {
+      const p = item.platform.trim().toLowerCase();
+      const u = item.url.trim().replace(/\/+$/, "");
+      if (p === "facebook" && (u === "https://facebook.com" || u === "https://www.facebook.com")) {
+        return {
+          ...item,
+          url: "https://www.facebook.com/profile.php?id=61576832221853",
+        };
+      }
+      if (p === "instagram" && (u === "https://instagram.com" || u === "https://www.instagram.com")) {
+        return {
+          ...item,
+          url: "https://www.instagram.com/ceygo_travels",
+        };
+      }
+      return item;
+    });
+  }
+
   return merged;
 }
 

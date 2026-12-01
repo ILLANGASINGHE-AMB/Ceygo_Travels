@@ -36,7 +36,10 @@ export function TourCard({ tour }: { tour: Tour }) {
           </span>
           {tour.startingPrice !== null && (
             <span className="rounded-full bg-[#00233e]/85 px-3 py-1 text-xs font-bold text-sky-200 backdrop-blur-sm">
-              From {tour.currency} {tour.startingPrice.toLocaleString()}
+              From{" "}
+              {(tour.currency || "USD").trim().toUpperCase() === "USD"
+                ? `$${tour.startingPrice.toLocaleString()}`
+                : `${tour.currency} ${tour.startingPrice.toLocaleString()}`}
             </span>
           )}
         </div>

@@ -1,12 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Manrope } from "next/font/google";
 import "./globals.css";
 import { getDatabase } from "@/lib/db";
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-manrope",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#002b4d",
+  themeColor: "#043D4D",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,8 +56,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="overflow-x-clip">
-      <body className="min-h-screen w-full overflow-x-clip bg-white text-slate-900 antialiased selection:bg-sky-200 selection:text-sky-950">
+    <html lang="en" className={`${manrope.variable} overflow-x-clip`}>
+      <body className="min-h-screen w-full overflow-x-clip bg-white font-sans text-slate-900 antialiased selection:bg-[#16B9D4]/25 selection:text-[#043D4D]">
         {children}
       </body>
     </html>

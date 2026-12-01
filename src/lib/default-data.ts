@@ -48,8 +48,14 @@ export function createDefaultDatabase(): CmsDatabase {
         { days: "Sunday", hours: "Closed (24/7 On-Tour Support Available)" },
       ],
       socialLinks: [
-        { platform: "Facebook", url: "https://facebook.com" },
-        { platform: "Instagram", url: "https://instagram.com" },
+        {
+          platform: "Facebook",
+          url: "https://www.facebook.com/profile.php?id=61576832221853",
+        },
+        {
+          platform: "Instagram",
+          url: "https://www.instagram.com/ceygo_travels",
+        },
         { platform: "TripAdvisor", url: "https://tripadvisor.com" },
         { platform: "WhatsApp", url: "https://wa.me/94774506928" },
       ],
@@ -1260,20 +1266,29 @@ With your consent, anonymized analytics help us understand which travel guides a
     users: [
       {
         id: "admin-root-1",
-        email: "admin@ceygotravels.com",
+        email:
+          process.env.ADMIN_INITIAL_EMAIL?.trim() || "admin@ceygotravels.com",
         name: "CeyGo Super Admin",
         role: "admin",
-        passwordHash: hashPassword("CeyGoAdmin@2026"),
+        passwordHash: hashPassword(
+          process.env.ADMIN_INITIAL_PASSWORD ||
+            crypto.randomBytes(24).toString("hex")
+        ),
         active: true,
         lastLoginAt: null,
         createdAt: now,
       },
       {
         id: "admin-manager-1",
-        email: "manager@ceygotravels.com",
+        email:
+          process.env.MANAGER_INITIAL_EMAIL?.trim() ||
+          "manager@ceygotravels.com",
         name: "Operations Manager",
         role: "manager",
-        passwordHash: hashPassword("CeyGoManager@2026"),
+        passwordHash: hashPassword(
+          process.env.MANAGER_INITIAL_PASSWORD ||
+            crypto.randomBytes(24).toString("hex")
+        ),
         active: true,
         lastLoginAt: null,
         createdAt: now,

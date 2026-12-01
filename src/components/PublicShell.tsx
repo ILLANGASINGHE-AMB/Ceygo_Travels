@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { MessageCircle, Wrench } from "lucide-react";
+import { Wrench } from "lucide-react";
 import type { SiteSettings } from "@/types/cms";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -56,13 +56,6 @@ export function PublicShell({
     );
   }
 
-  const waHref = `https://wa.me/${settings.whatsapp.replace(
-    /[^\d]/g,
-    ""
-  )}?text=${encodeURIComponent(
-    "Hello CeyGo Travels! I would love to plan a Sri Lanka journey."
-  )}`;
-
   return (
     <div className="flex min-h-screen w-full flex-col overflow-x-clip">
       <SplashLoader
@@ -79,18 +72,6 @@ export function PublicShell({
         <PageTransition>{children}</PageTransition>
       </main>
       <SiteFooter settings={settings} />
-
-      {/* Floating WhatsApp Direct Concierge Button */}
-      <a
-        href={waHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat with CeyGo Travels on WhatsApp"
-        className="fixed bottom-5 right-4 z-30 flex items-center gap-2 rounded-full bg-emerald-600 p-3.5 text-sm font-semibold text-white shadow-xl shadow-emerald-900/25 transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:bg-emerald-500 sm:bottom-6 sm:right-6 sm:px-4 sm:py-3"
-      >
-        <MessageCircle className="h-5 w-5" />
-        <span className="hidden sm:inline">{globalCopy.floatingWhatsappLabel}</span>
-      </a>
 
       <CookieBanner
         message={globalCopy.cookieMessage}

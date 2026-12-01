@@ -1,16 +1,74 @@
-node_modules
-.next
-out
-build
-.DS_Store
-*.pem
-npm-debug.log*
-.env*.local
-.env
-.vercel
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build & Static Export Output
+.next/
+.next*/
+out/
+dist/
+build/
+
+# TypeScript & Linter Caches
 *.tsbuildinfo
 next-env.d.ts
-public/uploads/*
-!public/uploads/.gitkeep
+.eslintcache
+.cache/
+.turbo/
+
+# Environment Variables & Secrets (preserve .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime Local Data & User Uploads
 data/store.json
 data/*.tmp
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Logs & Diagnostic Reports
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Testing & Temporary Development Artifacts
+coverage/
+playwright-report/
+test-results/
+screenshots/
+recordings/
+artifacts/
+backups/
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# Deployment & Cloud Metadata
+.vercel/
+.netlify/
+
+# Local IDE & AI Assistant Configuration
+.vscode/
+.idea/
+.cursor/
+.claude/
+.gemini/
+.antigravity/
+.agent/
+.agents/
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+Desktop.ini
