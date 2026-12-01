@@ -5,8 +5,13 @@ export default function Loading() {
       aria-live="polite"
       className="fixed inset-0 z-[90] flex flex-col items-center justify-center bg-white text-[#00335a]"
     >
-      <div className="relative flex h-48 w-48 items-center justify-center">
+      <div
+        style={{ width: 192, height: 192 }}
+        className="relative flex h-48 w-48 items-center justify-center"
+      >
         <svg
+          width="192"
+          height="192"
           viewBox="0 0 200 200"
           className="animate-ceygo-orbit absolute inset-0 h-full w-full"
           aria-hidden="true"

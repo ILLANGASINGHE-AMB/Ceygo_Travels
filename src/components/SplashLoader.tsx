@@ -26,11 +26,11 @@ export function SplashLoader({
       return;
     }
 
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const explicitReducedMotion =
+      typeof document !== "undefined" &&
+      document.documentElement.dataset.reducedMotion === "true";
 
-    if (prefersReduced) {
+    if (explicitReducedMotion) {
       hasShownInitialSplash = true;
       setPhase("gone");
       return;
@@ -77,9 +77,14 @@ export function SplashLoader({
           phase === "exiting" ? "scale-95 opacity-0" : "scale-100 opacity-100"
         }`}
       >
-        <div className="relative flex h-56 w-56 items-center justify-center sm:h-64 sm:w-64">
+        <div
+          style={{ width: 224, height: 224 }}
+          className="relative flex h-56 w-56 items-center justify-center sm:h-64 sm:w-64"
+        >
           {/* Outer Rotating Flight Ring */}
           <svg
+            width="224"
+            height="224"
             viewBox="0 0 240 240"
             className="animate-ceygo-orbit absolute inset-0 h-full w-full"
             aria-hidden="true"
@@ -112,6 +117,8 @@ export function SplashLoader({
 
           {/* Inner Counter-Rotating Dashed Halo */}
           <svg
+            width="200"
+            height="200"
             viewBox="0 0 240 240"
             className="animate-ceygo-orbit-reverse absolute inset-3 h-[calc(100%-24px)] w-[calc(100%-24px)] opacity-35"
             aria-hidden="true"
@@ -128,11 +135,16 @@ export function SplashLoader({
           </svg>
 
           {/* Transparent Logo-TP.png Directly on Crisp White */}
-          <div className="animate-ceygo-logo-float relative z-10 flex w-40 items-center justify-center sm:w-44">
+          <div
+            style={{ maxWidth: 176 }}
+            className="animate-ceygo-logo-float relative z-10 flex w-40 items-center justify-center sm:w-44"
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={logoUrl}
               alt={brandName}
+              width={160}
+              height={56}
               className="h-auto w-full object-contain"
             />
           </div>
@@ -154,6 +166,8 @@ export function SplashLoader({
       {/* Subtle Bottom Ocean Wave Accent */}
       <svg
         aria-hidden="true"
+        width="1440"
+        height="80"
         viewBox="0 0 1440 120"
         preserveAspectRatio="none"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-14 w-full opacity-15 sm:h-20"
